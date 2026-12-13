@@ -19,7 +19,9 @@ object RecordingPreferences {
       .putBoolean(KEY_IS_RECORDING, isRecording)
       .putString(KEY_SPORT_TYPE, sportType.name)
       .putLong(KEY_START_TIME, startTimeMillis)
-      .apply()
+      // commit（同期書き込み）: 直後に起動する :tracker プロセスが、START_STICKY や再起動時に
+      // ファイルから読む。apply（非同期）だと、書き込み前に読まれる可能性がある
+      .commit()
   }
 
   fun isRecording(context: Context): Boolean {
@@ -44,6 +46,6 @@ object RecordingPreferences {
 
   fun clear(context: Context) {
     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    prefs.edit().clear().apply()
+    prefs.edit().clear().commit()
   }
 }
